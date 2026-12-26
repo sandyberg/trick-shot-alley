@@ -16,9 +16,13 @@ ol{max-width:320px;text-align:left;padding-left:24px}footer{margin-top:34px;font
 <div id="ready" hidden><a class="go" id="get">Get the game</a>
 <ol id="steps"><li>Install TestFlight, Apple's free app for trying new games.</li><li>Come back here and tap <b>Get the game</b> again.</li><li>Tap Accept, then Install.</li></ol>
 <p>For iPhone, iOS 17 or later.</p></div>
+<p id="friend" hidden><a class="go" id="add">Add me as a friend</a><br>Already have the game? This adds us both.</p>
 <footer><a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="mailto:contact.trickshotalley@gmail.com">Contact</a></footer>
 <script>
 // Put the TestFlight link here, and later the App Store one. Old invites keep working because they all come to this page.
 const link = "";
 if (link) { get.href = link; ready.hidden = false; soon.hidden = true; steps.hidden = !link.includes("testflight"); }
+// An invite ends in #THEIRCODE
+const code = location.hash.slice(1);
+if (/^[A-Za-z0-9]{5,10}$/.test(code)) { add.href = "trickshotalley://friend/" + code; friend.hidden = false; }
 </script></body></html>
