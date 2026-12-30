@@ -81,8 +81,10 @@ if (link) { $("get").href = link; $("get").hidden = false; $("soon").hidden = tr
 // An invite ends in #THEIRCODE. Help is a place on this page, not a code.
 const code = location.hash.slice(1);
 if (/^[A-Za-z0-9]{5,10}$/.test(code)) { $("add").href = "trickshotalley://friend/" + code; $("friend").hidden = false; }
-// Clips play only while they're on screen, and wait for a tap if you've asked for less motion
+// Clips play only while they're on screen, and wait for a tap if you've asked for less motion.
+// A phone saving its battery won't start a video by itself, so it gets a moving picture instead
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, all = document.querySelectorAll("video");
+const swap = v => { if (!v.isConnected) return; const i = new Image(); i.alt = v.getAttribute("aria-label"); i.onload = () => v.replaceWith(i); i.onerror = () => v.controls = true; i.src = v.getAttribute("src").replace(".mp4", ".webp"); };
 if (still) all.forEach(v => v.controls = true);
-else { const watch = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .3 }); all.forEach(v => watch.observe(v)); }
+else { const watch = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (!e.isIntersecting) return v.pause(); v.muted = true; v.play().catch(x => { if (x.name === "NotAllowedError") { watch.unobserve(v); swap(v); } }); }), { threshold: .1 }); all.forEach(v => watch.observe(v)); }
 </script></body></html>
