@@ -22,7 +22,6 @@ Flick to throw. Curve your finger to bend it. Pull down first to send it sky hig
 - **The Daily Shot.** One setup a day, the same for everyone. Five balls. Send your friends the result.
 - **Three speeds.** Rookie, Veteran and All-Star, with separate stars and ranks for each.
 - **Leaderboards** for your friends and for everyone.
-- **No ads.**
 
 ## How hard was that shot?
 
