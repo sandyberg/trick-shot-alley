@@ -82,9 +82,16 @@ if (link) { $("get").href = link; $("get").hidden = false; $("soon").hidden = tr
 const code = location.hash.slice(1);
 if (/^[A-Za-z0-9]{5,10}$/.test(code)) { $("add").href = "trickshotalley://friend/" + code; $("friend").hidden = false; }
 // Clips play only while they're on screen, and wait for a tap if you've asked for less motion.
-// A phone saving its battery won't start a video by itself, so it gets a moving picture instead
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches, all = document.querySelectorAll("video");
-const swap = v => { if (!v.isConnected) return; const i = new Image(); i.alt = v.getAttribute("aria-label"); i.onload = () => v.replaceWith(i); i.onerror = () => v.controls = true; i.src = v.getAttribute("src").replace(".mp4", ".webp"); };
+// A phone saving its battery won't start a video by itself, so it gets a moving picture, until the first tap anywhere. Then it's allowed, and the videos are smoother.
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, all = document.querySelectorAll("video"), swapped = new Map();
+const swap = v => { if (swapped.has(v)) return; const i = new Image(); swapped.set(v, i); i.alt = v.getAttribute("aria-label"); i.onload = () => { if (swapped.has(v)) v.replaceWith(i); }; i.onerror = () => v.controls = true; i.src = v.getAttribute("src").replace(".mp4", ".webp"); };
 if (still) all.forEach(v => v.controls = true);
-else { const watch = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (!e.isIntersecting) return v.pause(); v.muted = true; v.play().catch(x => { if (x.name === "NotAllowedError") { watch.unobserve(v); swap(v); } }); }), { threshold: .1 }); all.forEach(v => watch.observe(v)); }
+else {
+  const watch = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (!e.isIntersecting) return v.pause(); v.muted = true; v.play().catch(x => { if (x.name === "NotAllowedError") { watch.unobserve(v); swap(v); } }); }), { threshold: .1 });
+  // Loaded a little before they're needed, so they don't start with a stutter
+  const soon = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { soon.unobserve(e.target); e.target.preload = "auto"; } }), { rootMargin: "700px" });
+  all.forEach(v => { watch.observe(v); soon.observe(v); });
+  for (const tap of ["click", "touchend"]) document.addEventListener(tap, () => {      // iPhones don't send a click for a tap on plain text
+    for (const [v, i] of swapped) v.play().then(() => { swapped.delete(v); if (i.isConnected) i.replaceWith(v); watch.observe(v); v.play(); }).catch(() => {}); });
+}
 </script></body></html>
