@@ -80,6 +80,8 @@ const $ = id => document.getElementById(id);
 if (link) { $("get").href = link; $("get").hidden = false; $("soon").hidden = true; $("steps").hidden = !link.includes("testflight"); }
 // An invite ends in #THEIRCODE. Help is a place on this page, not a code.
 const code = location.hash.slice(1);
+// A shared link, on an iPhone without the game: straight to the App Store
+if (link.includes("apps.apple.com") && !code && new URLSearchParams(location.search).has("play") && /iPhone/.test(navigator.userAgent)) location.replace(link);
 if (/^[A-Za-z0-9]{5,10}$/.test(code)) { $("add").href = "trickshotalley://friend/" + code; $("friend").hidden = false; }
 // Clips play only while they're on screen, and wait for a tap if you've asked for less motion.
 // A phone saving its battery won't start a video by itself, so it gets a moving picture, until the first tap anywhere. Then it's allowed, and the videos are smoother.
